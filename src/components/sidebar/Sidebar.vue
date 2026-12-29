@@ -1,47 +1,47 @@
 <script setup lang="ts">
-// import { ref, watch } from 'vue';
-// import { RouterLink, useRoute } from 'vue-router';
-// import logo from '../../assets/logo-main-LwTVr-oa.png';
-// import { sidebarMenu } from '../../constants/sidebar-menu';
-// import type { MenuItem } from '../../types/menu';
-// import MenuIcon from './MenuIcon.vue';
+import { ref, watch } from 'vue';
+import { RouterLink, useRoute } from 'vue-router';
+import logo from '../../assets/logo-main-LwTVr-oa.png';
+import { sidebarMenu } from '../../constants/sidebar-menu';
+import type { MenuItem } from '../../types/menu';
+import MenuIcon from './MenuIcon.vue';
 
-// const route = useRoute();
-// const expandedMenuIds = ref<string[]>([]);
+const route = useRoute();
+const expandedMenuIds = ref<string[]>([]);
 
-// function isRouteActive(to?: string): boolean {
-//   return to !== undefined && (route.path === to || route.path.startsWith(`${to}/`));
-// }
+function isRouteActive(to?: string): boolean {
+  return to !== undefined && (route.path === to || route.path.startsWith(`${to}/`));
+}
 
-// function isSectionMenuActive(item: MenuItem): boolean {
-//   return item.children?.some((child) => isRouteActive(child.to)) ?? false;
-// }
+function isSectionMenuActive(item: MenuItem): boolean {
+  return item.children?.some((child) => isRouteActive(child.to)) ?? false;
+}
 
-// function toggleSubmenu(menuId: string): void {
-//   expandedMenuIds.value = expandedMenuIds.value.includes(menuId)
-//     ? expandedMenuIds.value.filter((id) => id !== menuId)
-//     : [...expandedMenuIds.value, menuId];
-// }
+function toggleSubmenu(menuId: string): void {
+  expandedMenuIds.value = expandedMenuIds.value.includes(menuId)
+    ? expandedMenuIds.value.filter((id) => id !== menuId)
+    : [...expandedMenuIds.value, menuId];
+}
 
-// watch(
-//   () => route.path,
-//   () => {
-//     const activeSubmenu = sidebarMenu
-//       .flatMap((section) => section.items)
-//       .find((item) => isSectionMenuActive(item));
+watch(
+  () => route.path,
+  () => {
+    const activeSubmenu = sidebarMenu
+      .flatMap((section) => section.items)
+      .find((item) => isSectionMenuActive(item));
 
-//     if (activeSubmenu && !expandedMenuIds.value.includes(activeSubmenu.id)) {
-//       expandedMenuIds.value = [...expandedMenuIds.value, activeSubmenu.id];
-//     }
-//   },
-//   { immediate: true },
-// );
+    if (activeSubmenu && !expandedMenuIds.value.includes(activeSubmenu.id)) {
+      expandedMenuIds.value = [...expandedMenuIds.value, activeSubmenu.id];
+    }
+  },
+  { immediate: true },
+);
 </script>
-<!-- 
+
 <template>
   <aside class="sidebar">
     <header class="sidebar-header">
-      <RouterLink to="/dashboard" class="brand" aria-label="Prana - Dashboard">
+      <RouterLink to="/admisi/dashboard" class="brand" aria-label="Prana - Dashboard">
         <img :src="logo" alt="" class="brand-logo">
       </RouterLink>
       <span class="sidebar-indicator" aria-hidden="true">
@@ -111,7 +111,7 @@
   box-sizing: border-box;
   display: flex;
   width: 260px;
-  min-height: 100vh;
+  height: 100vh;
   flex: 0 0 260px;
   flex-direction: column;
   overflow-y: auto;
@@ -239,10 +239,18 @@
   font-size: 13px;
 }
 
-@media (max-width: 640px) {
+@media (min-width: 768px) {
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 20;
+  }
+}
+
+@media (max-width: 767px) {
   .sidebar {
     width: 100%;
-    min-height: auto;
+    height: auto;
     flex-basis: 100%;
     max-height: 55vh;
     border-right: 0;
@@ -253,4 +261,4 @@
     padding-right: 20px;
   }
 }
-</style> -->
+</style>

@@ -1,0 +1,103 @@
+<script setup lang="ts">
+const props = defineProps<{
+  isDetail: boolean;
+}>();
+</script>
+<template>
+  <section class="rounded-[5px] bg-white px-2.5 pt-2.25 pb-1.75 shadow-[0_1px_5px_#152d2818]">
+    <div class="flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <h1 class="mb-1.5 text-[11px] font-bold text-[#777782]">
+          NANDA MEYKE PITALOKA; NN <a class="text-[#1596de] no-underline" href="#" @click.prevent>(PD01A-1)</a>
+          <small class="text-[#252525]"> 61 THN 7 BULAN 20 HARI <span class="text-[#3dc02c]">(LANSIA)</span></small>
+        </h1>
+        <div class="flex flex-wrap items-center gap-x-3.25 gap-y-1.75 text-[9px] text-[#7b7b84]">
+          <span class="inline-flex items-center gap-1 whitespace-nowrap">
+            <svg viewBox="0 0 24 24" class="h-3 w-3 shrink-0">
+              <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zm3 12v.01M14 5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1zM7 7v.01M4 15a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zm13-8v.01M14 14h3m3 0v.01M14 14v3m0 3h3m0-3h3m0 0v3">
+              </path>
+            </svg>
+            RM: 337131100195989
+          </span>
+          <span class="inline-flex items-center gap-1 whitespace-nowrap">
+            <svg viewBox="0 0 24 24" class="h-3 w-3 shrink-0">
+              <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+                <path d="M3 20h18v-8a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3z"></path>
+                <path
+                  d="M3 14.803A2.4 2.4 0 0 0 4 15a2.4 2.4 0 0 0 2-1a2.4 2.4 0 0 1 2-1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2-1a2.4 2.4 0 0 1 2-1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1c.35.007.692-.062 1-.197M12 4l1.465 1.638a2 2 0 1 1-3.015.099z">
+                </path>
+              </g>
+            </svg>
+            03 DES 1962
+          </span>
+          <span class="inline-flex items-center gap-1 whitespace-nowrap">
+            <svg viewBox="0 0 24 24" class="h-3 w-3 shrink-0">
+              <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                stroke-width="2" d="M7 9a5 5 0 1 0 10 0A5 5 0 1 0 7 9m5 5v7m-3-3h6"></path>
+            </svg>
+            PEREMPUAN
+          </span>
+          <span>ALERGI: <strong class="text-[#ff4c5a]">YA</strong></span>
+          <span class="inline-flex items-center gap-1 whitespace-nowrap" v-if="isDetail">
+            <svg viewBox="0 0 24 24" class="h-3 w-3 shrink-0">
+              <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+                <path d="M7 15H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"></path>
+                <path d="M7 10a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1z"></path>
+                <path d="M12 14a2 2 0 1 0 4 0a2 2 0 0 0-4 0"></path>
+              </g>
+            </svg>
+            BPJS KESEHATAN
+          </span>
+          <a v-if="isDetail" class="text-[#1596de] no-underline" href="#" @click.prevent>DETAIL →</a>
+        </div>
+      </div>
+      <button
+        class="flex shrink-0 items-center gap-1 rounded-[5px] bg-[#ff4d5a] px-3.75 py-2 text-[10px] font-bold leading-none text-white shadow-[0_2px_4px_#ff4d5a40]"
+        type="button"
+      >
+        <span class="inline-flex shrink-0 items-center text-xs">
+          <svg viewBox="0 0 24 24" width="1.2em" height="1.2em" class="tf-icons ti ti-xs" aria-hidden="true">
+            <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M10 5a2 2 0 0 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3H4a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6M9 17v1a3 3 0 0 0 6 0v-1m6-10.273A11.05 11.05 0 0 0 18.206 3M3 6.727A11.05 11.05 0 0 1 5.792 3">
+            </path>
+          </svg>
+        </span>
+        <span>Panggil</span>
+      </button>
+    </div>
+    <div
+      class="mt-2 flex flex-wrap items-center gap-x-3.25 gap-y-1.75 border-t border-[#edf0ef] pt-1.75 text-[9px] text-[#7b7b84]"
+      v-if="isDetail"
+      >
+      <span class="inline-flex items-center gap-1 whitespace-nowrap">
+        <svg viewBox="0 0 24 24" class="h-3 w-3 shrink-0">
+          <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm9 3.5v7M9 10l6 4m-6 0l6-4">
+          </path>
+        </svg>
+        RG008172
+      </span>
+      <span class="inline-flex items-center gap-1 whitespace-nowrap">
+        <svg viewBox="0 0 24 24" class="h-3 w-3 shrink-0">
+          <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+            <path d="M6 4H5a2 2 0 0 0-2 2v3.5a5.5 5.5 0 0 0 11 0V6a2 2 0 0 0-2-2h-1"></path>
+            <path d="M8 15a6 6 0 1 0 12 0v-3m-9-9v2M6 3v2"></path>
+            <path d="M18 10a2 2 0 1 0 4 0a2 2 0 0 0-4 0"></path>
+          </g>
+        </svg>
+        DR. ADI INDRAWJAYA - POLI TELINGA HIDUNG TENGGOROK - KEPALA LEHER
+      </span>
+      <span class="inline-flex items-center gap-1 whitespace-nowrap">
+        <svg viewBox="0 0 24 24" class="h-3 w-3 shrink-0">
+          <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+            <path d="M14 3v4a1 1 0 0 0 1 1h4"></path>
+            <path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2M9 9h1m-1 4h6m-6 4h6"></path>
+          </g>
+        </svg>
+        NO. SEP: 0101V011122V000001
+      </span>
+    </div>
+  </section>
+</template>
