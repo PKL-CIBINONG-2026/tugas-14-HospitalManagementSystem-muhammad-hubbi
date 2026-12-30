@@ -6,6 +6,7 @@ import PatientReservationCard from '../components/laboratory/PatientReservationC
 import notFoundSvg from '../assets/404 Error-amico.svg';
 import { useRoute } from 'vue-router';
 import { getPatientSummary, patientsData } from '../constants/patient-data';
+import Footer from '../components/base/Footer.vue';
 
 const dashboardLayout = ref<HTMLElement | null>(null);
 const scaleOverflow = ref(0);
@@ -48,7 +49,7 @@ onBeforeUnmount(() => {
       <main class="flex min-w-0 flex-col gap-2 md:col-span-9" v-if="patient">
 
 
-        <PatientSummaryCard :is-detail="false" :patient="getPatientSummary(patient)" />
+        <PatientSummaryCard :is-detail="false" :patient="getPatientSummary(patient)" :is-call="true"/>
 
 
         <section class="rounded-[5px] bg-white px-2.5 pt-2.25 pb-1.75 shadow-[0_1px_5px_#152d2818]">
@@ -79,8 +80,6 @@ onBeforeUnmount(() => {
       </main>
     </div>
 
-    <footer class="bg-white px-5 py-4 text-sm text-[#687385]">
-      © 2026 SIMRS - Lingkar Sembilan Titian Media
-    </footer>
+    <Footer />
   </div>
 </template>

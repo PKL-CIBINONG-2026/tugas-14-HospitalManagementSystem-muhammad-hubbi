@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import { useRouter } from 'vue-router';
 import { formatDate } from '../../helper/formatDate';
 import type { PatienSummary } from '../../types/patient';
 
@@ -7,11 +8,14 @@ type AttendanceStatus = 'present' | 'not-arrived' | 'absent';
 
 const props = defineProps<{
   isDetail: boolean;
-  patient: PatienSummary
+  patient: PatienSummary;
+  isCall?: boolean;
 }>();
 
+const router = useRouter();
 const emit = defineEmits<{
   confirm: [payload: { attendance: AttendanceStatus; reservationCode?: string; note?: string }];
+  viewNurseAssessment: [];
 }>();
 
 const isCallModalOpen = ref(false);
@@ -55,6 +59,19 @@ function confirmCall(): void {
 
   emit('confirm', payload);
   isCallModalOpen.value = false;
+  void router.push({
+    name: 'kajian-dokter',
+    params: { id: props.patient.medicalRecordNumber },
+  });
+}
+
+function handleActionButton(): void {
+  if (props.isCall === false) {
+    emit('viewNurseAssessment');
+    return;
+  }
+
+  openCallModal();
 }
 </script>
 <template>
@@ -108,18 +125,31 @@ function confirmCall(): void {
         </div>
       </div>
       <button
-        class="flex shrink-0 items-center gap-1 rounded-[5px] bg-[#ff4d5a] px-3.75 py-2 text-[10px] font-bold leading-none text-white shadow-[0_2px_4px_#ff4d5a40]"
+        class="flex shrink-0 items-center gap-1 rounded-[5px] px-3.75 py-2 text-[10px] font-bold leading-none text-white"
+        :class="props.isCall === false
+          ? 'bg-[#19c65b] shadow-[0_2px_4px_#19c65b40] hover:bg-[#11b54e]'
+          : 'bg-[#ff4d5a] shadow-[0_2px_4px_#ff4d5a40]'"
         type="button"
-        @click="openCallModal"
+        :aria-expanded="props.isCall === false ? undefined : isCallModalOpen"
+        @click="handleActionButton"
       >
         <span class="inline-flex shrink-0 items-center text-xs">
-          <svg viewBox="0 0 24 24" width="1.2em" height="1.2em" class="tf-icons ti ti-xs" aria-hidden="true">
+          <svg v-if="props.isCall !== false" viewBox="0 0 24 24" width="1.2em" height="1.2em" class="tf-icons ti ti-xs" aria-hidden="true">
             <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
               d="M10 5a2 2 0 0 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3H4a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6M9 17v1a3 3 0 0 0 6 0v-1m6-10.273A11.05 11.05 0 0 0 18.206 3M3 6.727A11.05 11.05 0 0 1 5.792 3">
             </path>
           </svg>
+          <svg v-else viewBox="0 0 20 20" class="h-3.5 w-3.5" fill="none" aria-hidden="true">
+            <path d="M5 3.5h7l3 3v10H5v-13Z" stroke="currentColor" stroke-width="1.5" />
+            <path d="M12 3.5v3h3M8 10h4m-4 3h4" stroke="currentColor" stroke-linecap="round"
+              stroke-width="1.5" />
+          </svg>
         </span>
-        <span>Panggil</span>
+        <span>{{ props.isCall === false ? 'Lihat Kajian Perawat' : 'Panggil' }}</span>
+        <svg v-if="props.isCall === false" class="ml-1 h-3.5 w-3.5" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="m5 7 5 5 5-5" stroke="currentColor" stroke-linecap="round"
+            stroke-linejoin="round" stroke-width="1.8" />
+        </svg>
       </button>
     </div>
     <div
@@ -159,12 +189,12 @@ function confirmCall(): void {
   <Teleport to="body">
     <div
       v-if="isCallModalOpen"
-      class="fixed inset-0 z-[1000] flex items-center justify-center bg-[#20242c]/25 p-4"
+      class="fixed inset-0 z-1000 flex items-center justify-center bg-[#20242c]/25 p-4"
       @click.self="isCallModalOpen = false"
       @keydown.esc="isCallModalOpen = false"
     >
       <section
-        class="relative w-full max-w-[430px] rounded-md bg-white px-5 pb-4 pt-4 shadow-xl"
+        class="relative w-full max-w-[540px] rounded-md bg-white px-7 pb-6 pt-6 shadow-xl"
         role="dialog"
         aria-modal="true"
         aria-labelledby="call-modal-title"
@@ -176,7 +206,7 @@ function confirmCall(): void {
           @click="isCallModalOpen = false"
         >×</button>
 
-        <h2 id="call-modal-title" class="m-0 text-[14px] font-semibold text-[#10a88e]">
+        <h2 id="call-modal-title" class="m-0 text-[17px] font-semibold text-[#10a88e]">
           Konfirmasi Pemanggilan Pasien
         </h2>
 
@@ -189,12 +219,12 @@ function confirmCall(): void {
                 stroke-linecap="round" stroke-width="1.8" />
             </svg>
           </div>
-          <p class="mb-0 mt-2 text-[12px] leading-5 text-[#777782]">
+          <p class="mb-0 mt-3 text-[15px] leading-6 text-[#777782]">
             Memanggil Pasien dengan No. Antrian <strong>{{ patient.queueCode }}</strong> atas Nama
-            <strong class="block text-[13px] text-[#33343a]">{{ patient.name }}</strong>
+            <strong class="block text-[17px] text-[#33343a]">{{ patient.name }}</strong>
           </p>
           <button
-            class="mt-1 inline-flex items-center gap-1.5 rounded bg-[#ff4d5a] px-4 py-2 text-[11px] font-semibold text-white shadow-sm"
+            class="mt-2 inline-flex items-center gap-1.5 rounded bg-[#ff4d5a] px-5 py-2.5 text-[13px] font-semibold text-white shadow-sm"
             type="button"
             @click="callPatient"
           >
@@ -208,10 +238,10 @@ function confirmCall(): void {
         </div>
 
         <fieldset class="mt-2 border-0 p-0">
-          <legend class="mb-1 w-full text-center text-[10px] font-medium text-[#555762]">
+          <legend class="mb-1.5 w-full text-center text-[12px] font-medium text-[#555762]">
             Apakah Pasien Hadir? <span class="text-[#ff4d5a]">*</span>
           </legend>
-          <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] text-[#545663]">
+          <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[12px] text-[#545663]">
             <label class="inline-flex cursor-pointer items-center gap-1">
               <input v-model="attendance" class="accent-[#10a88e]" type="radio" value="present">
               Hadir
@@ -228,13 +258,13 @@ function confirmCall(): void {
         </fieldset>
 
         <div v-if="attendance === 'present'" class="mt-4">
-          <label for="call-reservation" class="mb-1 block text-center text-[10px] text-[#555762]">
+          <label for="call-reservation" class="mb-1.5 block text-center text-[12px] text-[#555762]">
             Pilih No. Reservasi <span class="text-[#ff4d5a]">*</span>
           </label>
           <select
             id="call-reservation"
             v-model="reservationCode"
-            class="h-8 w-full rounded border border-[#d6d9df] bg-white px-2.5 text-[11px] text-[#8b95a5] outline-none focus:border-[#10a88e]"
+            class="h-10 w-full rounded border border-[#d6d9df] bg-white px-3 text-[13px] text-[#8b95a5] outline-none focus:border-[#10a88e]"
             @change="validationMessage = ''"
           >
             <option disabled value="">Pilih No. Reservasi Penunjang</option>
@@ -248,27 +278,27 @@ function confirmCall(): void {
           </select>
         </div>
 
-        <label v-else-if="attendance === 'absent'" class="mt-3 block text-[10px] text-[#555762]">
+        <label v-else-if="attendance === 'absent'" class="mt-3 block text-[12px] text-[#555762]">
           Catatan <span class="text-[#ff4d5a]">*</span>
           <textarea
             v-model="absenceNote"
-            class="mt-1 block min-h-20 w-full resize-y rounded border border-[#d6d9df] p-2 text-[11px] text-[#555762] outline-none focus:border-[#10a88e]"
+            class="mt-1 block min-h-24 w-full resize-y rounded border border-[#d6d9df] p-2 text-[13px] text-[#555762] outline-none focus:border-[#10a88e]"
             @input="validationMessage = ''"
           ></textarea>
         </label>
 
-        <p v-if="validationMessage" class="mb-0 mt-2 text-center text-[10px] text-[#ff4d5a]" role="alert">
+        <p v-if="validationMessage" class="mb-0 mt-2 text-center text-[12px] text-[#ff4d5a]" role="alert">
           {{ validationMessage }}
         </p>
 
         <div class="mt-4 flex justify-end gap-2">
           <button
-            class="rounded bg-[#f0f1f3] px-4 py-2 text-[10px] font-semibold text-[#8b909a]"
+            class="rounded bg-[#f0f1f3] px-5 py-2.5 text-[12px] font-semibold text-[#8b909a]"
             type="button"
             @click="isCallModalOpen = false"
           >Tutup</button>
           <button
-            class="inline-flex items-center gap-1 rounded bg-[#1fc45b] px-4 py-2 text-[10px] font-semibold text-white shadow-sm"
+            class="inline-flex items-center gap-1 rounded bg-[#1fc45b] px-5 py-2.5 text-[12px] font-semibold text-white shadow-sm"
             type="button"
             @click="confirmCall"
           >

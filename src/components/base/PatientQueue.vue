@@ -13,7 +13,8 @@ const route = useRoute();
 
 const props = defineProps<{
   isDetail?:boolean,
-  isUseTab?:boolean
+  isUseTab?:boolean,
+  initialPatientId?: string
 }>();
 
 const patients = patientsData.map((patient, index) => ({
@@ -34,7 +35,7 @@ type Patient = (typeof patients)[number];
 
 
 
-const activePatientKey = ref(route.params.id );
+const activePatientKey = ref(route.params.id ?? props.initialPatientId);
 
 async function selectPatient(patient: Patient): Promise<void> {
   const result = await Swal.fire({

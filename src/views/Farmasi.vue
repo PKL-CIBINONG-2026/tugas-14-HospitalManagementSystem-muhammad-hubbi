@@ -4,6 +4,8 @@ import DoctorPatientQueue from '../components/base/PatientQueue.vue';
 import PatientSummaryCard from '../components/base/PatientSummaryCard.vue';
 import { useRoute } from 'vue-router';
 import { getPatientSummary, patientsData } from '../constants/patient-data';
+import Footer from '../components/base/Footer.vue';
+import notFoundSvg from '../assets/404 Error-amico.svg';
 
 const dashboardLayout = ref<HTMLElement | null>(null);
 const scaleOverflow = ref(0);
@@ -67,7 +69,7 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
-        <PatientSummaryCard :is-detail="true" :patient="getPatientSummary(patient)" />
+        <PatientSummaryCard :is-detail="true" :patient="getPatientSummary(patient)" :is-call="true" />
 
         <div class="shadow-[0_1px_5px_#152d2818]">
           <div class="flex flex-row items-center justify-between gap-3 rounded-t-[0.7em] bg-[#009b8925] px-3 py-2">
@@ -242,10 +244,24 @@ onBeforeUnmount(() => {
         </div>
 
       </main>
+            <main v-else-if="route.params.id"
+        class="flex min-h-[calc(83.333333vh)] flex-col items-center justify-center px-6 text-center md:col-span-9">
+        <img :src="notFoundSvg" alt="" class="mb-5 w-full max-w-90 object-contain">
+        <h1 class="m-0 text-lg font-bold text-[#344054]">Data pasien tidak ditemukan</h1>
+        <p class="mt-1 text-[11px] text-[#89909e]">
+          Tidak ada data pasien dengan ID
+          <strong class="font-semibold text-[#687385]">{{ route.params.id }}</strong>
+        </p>
+      </main>
+      <main v-else
+        class="flex min-h-[calc(83.333333vh)] flex-col items-center justify-center px-6 text-center md:col-span-9">
+        <img src="https://simrs-ui.lingkarhub.com/assets/img/dashboard-empty-illust.svg" alt="" aria-hidden="true"
+          class="mb-5 w-full max-w-90 object-contain">
+        <h1 class="m-0 text-lg font-bold text-[#344054]">Silakan pilih data pasien</h1>
+        <p class="mt-1 text-[11px] text-[#89909e]">Informasi detail terkait pasien akan ditampilkan di sini</p>
+      </main>
     </div>
 
-    <footer class="bg-white px-5 py-4 text-sm text-[#687385]">
-      © 2026 SIMRS - Lingkar Sembilan Titian Media
-    </footer>
+    <Footer />
   </div>
 </template>

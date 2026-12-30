@@ -8,6 +8,8 @@ import { useRoute } from 'vue-router';
 import { getPatientSummary, patientsData } from '../constants/patient-data';
 import { formatDate } from '../helper/formatDate';
 import notFoundSvg from '../assets/404 Error-amico.svg';
+import NavTab from '../components/base/NavTab.vue';
+import Footer from '../components/base/Footer.vue';
 
 const selectedTab = ref('Rencana Penunjang');
 const historyExpanded = ref(false);
@@ -46,9 +48,7 @@ onBeforeUnmount(() => {
   dashboardResizeObserver?.disconnect();
 });
 
-function selectTab(tab: string): void {
-  selectedTab.value = tab;
-}
+
 
 const vitalMetrics = [
   { key: 'bloodPressureMmHg', label: 'TD (mmHg)', icon: "https://simrs-ui.lingkarhub.com/assets/img/icons/td.png" },
@@ -82,19 +82,8 @@ function formatHistoryDate(date: string): string {
       <DoctorPatientQueue class="md:col-span-3" :is-detail="true" :is-medicine="false" />
 
       <main class="flex min-w-0 flex-col gap-2 md:col-span-9" v-if="patient">
-        <nav class="flex min-h-7.25 items-stretch overflow-x-auto rounded-[5px] bg-[#27a590]" aria-label="Menu pasien">
-          <button v-for="tab in tabs" :key="tab"
-            class="flex shrink-0 items-center gap-1.5 px-2.5 text-[10px] text-[#eafffc]"
-            :class="{ 'bg-[#218f80] font-bold': selectedTab === tab }" type="button" @click="selectTab(tab)">
-            <svg v-if="tab === 'Rencana Penunjang'" class="h-3.25 w-3.25 stroke-current" viewBox="0 0 20 20" fill="none"
-              stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M4 9.5 10 4l6 5.5v6a1 1 0 0 1-1 1h-3v-5H8v5H5a1 1 0 0 1-1-1z" />
-            </svg>
-            {{ tab }}
-          </button>
-        </nav>
-
-        <PatientSummaryCard :is-detail="true" :patient="getPatientSummary(patient)"/>
+        <NavTab />
+        <PatientSummaryCard :is-detail="true" :patient="getPatientSummary(patient)" :is-call="true"/>
 
         <section class="overflow-hidden rounded-[5px] bg-white shadow-[0_1px_5px_#152d2818]">
           <button
@@ -198,6 +187,7 @@ function formatHistoryDate(date: string): string {
           </DashboardPanel>
 
           <DashboardPanel title="Resep Terakhir yang Diberikan" icon="prescription">
+            <div class="max-h-56 overflow-y-auto pr-1">
             <div class="mb-1 grid grid-cols-[1fr_1.3fr] gap-0.75 text-[10px] text-[#009f8c]">
               <span class="font-bold">Tanggal</span><span class="font-bold">Nama Dokter</span>
             </div>
@@ -222,6 +212,7 @@ function formatHistoryDate(date: string): string {
               </article>
             </div>
             <p v-else class="m-0 py-3 text-center text-[10px] text-[#89909e]">Tidak ada obat pada resep ini.</p>
+            </div>
           </DashboardPanel>
 
           <DashboardPanel title="IMT (Indeks Massa Tubuh)" icon="body">
@@ -294,8 +285,6 @@ function formatHistoryDate(date: string): string {
       </main>
     </div>
 
-    <footer class="bg-white px-5 py-4 text-sm text-[#687385]">
-      © 2026 SIMRS - Lingkar Sembilan Titian Media
-    </footer>
+    <Footer />
   </div>
 </template>
