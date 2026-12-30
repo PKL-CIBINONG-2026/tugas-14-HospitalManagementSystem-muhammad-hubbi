@@ -1,3 +1,4 @@
+
 export const tabs = [
   "Rencana Penunjang",
   "POCT",
@@ -8,101 +9,7 @@ export const tabs = [
   "Cetak Antrean",
 ];
 
-export const patients = [
-  {
-    department: "ANTREAN PERAWAT",
-    patientCode: "PD01A-1",
-    name: "NANDA MEYKE PITALOKA; NN",
-    record: "337131100195989",
-    age: "64 THN 53 BULAN 65 HARI",
-    doctor: "DR. ADI INDRAWJAYA",
-    payer_type: "BPJS KESEHATAN",
-    critical: true,
-    active: true,
-    cito: false,
-  },
-  {
-    department: "ANTREAN PERAWAT",
-    patientCode: "PD01A-2",
-    name: "MIRNA CANDRA ARUMANTI KEDUA; BY; NY",
-    record: "337131100195904",
-    age: "64 THN 53 BULAN 65 HARI",
-    doctor: "DR. ADI INDRAWJAYA",
-    payer_type: "UMUM",
-    cito: false,
-  },
-  {
-    department: "KAJIAN PERAWAT",
-    patientCode: "PD01A-3",
-    name: "NAILA ULYANI NIAMI; BY; NY",
-    record: "337131100195901",
-    age: "64 THN 53 BULAN 65 HARI",
-    doctor: "DR. ADI INDRAWJAYA",
-    payer_type: "UMUM",
-    cito: true,
-  },
-  {
-    department: "LABORATORIUM",
-    patientCode: "PD01A-4",
-    name: "ALDINO GINTUR; TN",
-    record: "337131100195902",
-    age: "64 THN 53 BULAN 65 HARI",
-    doctor: "DR. ADI INDRAWJAYA",
-    payer_type: "UMUM",
-    cito: true,
-  },
-  {
-    department: "RADIOLOGI",
-    patientCode: "PD01A-5",
-    name: "LENINA ARINDITA ALISA PUTRI; BY; NY",
-    record: "337131100195906",
-    age: "64 THN 53 BULAN 65 HARI",
-    doctor: "DR. ADI INDRAWJAYA",
-    payer_type: "UMUM",
-    cito: false,
-  },
-  {
-    department: "RESCHEDULED",
-    patientCode: "PD01A-5",
-    name: "LENINA ARINDITA ALISA PUTRI; BY; NY",
-    record: "337131100195906",
-    age: "64 THN 53 BULAN 65 HARI",
-    doctor: "DR. ADI INDRAWJAYA",
-    payer_type: "UMUM",
-    cito: false,
-  },
-  {
-    department: "FISIOTERAPI",
-    patientCode: "PD01A-6",
-    name: "ATRIA LINTANG KINASIH; NY",
-    record: "337131100195904",
-    age: "64 THN 53 BULAN 65 HARI",
-    doctor: "DR. ADI INDRAWJAYA",
-    payer_type: "UMUM",
-    critical: true,
-    cito: false,
-  },
-  {
-    department: "KONSUL GIZI",
-    patientCode: "PD01A-7",
-    name: "SITI INALA; NY",
-    record: "337131100195905",
-    age: "64 THN 53 BULAN 65 HARI",
-    doctor: "DR. ADI INDRAWJAYA",
-    payer_type: "UMUM",
-    cito: false,
-  },
-  {
-    department: "SELESAI",
-    patientCode: "PD01A-8",
-    name: "NANDA MEYKE PITALOKA; NN",
-    record: "337131100195989",
-    age: "64 THN 53 BULAN 65 HARI",
-    doctor: "DR. ADI INDRAWJAYA",
-    payer_type: "BPJS KESEHATAN",
-    cito: false,
-  },
-];
+
 
 export const vitals = [
   {

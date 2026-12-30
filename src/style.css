@@ -1,3 +1,4 @@
 @import "tailwindcss";
 @source "./views/Dokter.vue";
+@source "./views/Farmasi.vue";
 @source "./components/dokter";

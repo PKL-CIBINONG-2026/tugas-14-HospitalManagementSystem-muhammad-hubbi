@@ -23,12 +23,12 @@ const isCompleted = computed(() => props.department === 'SELESAI');
 const isOrangeDepartment = computed(() =>
   ['LABORATORIUM', 'RADIOLOGI', 'RESCHEDULED', 'FISIOTERAPI'].includes(props.department),
 );
-const isGreenDepartment = computed(() => props.department === 'KONSUL GIZI');
+const isGreenDepartment = computed(() => ['VERIFIKASI RM', 'KONSUL GIZI'].includes(props.department));
 </script>
 
 <template>
   <button type="button"
-    class="w-full rounded-[5px] border border-[#e8ebea] bg-white px-2.25 pt-2.25 pb-2 text-left text-[9px] leading-[1.4] text-[#797a83] disabled:cursor-not-allowed"
+    class="w-full cursor-pointer rounded-[5px] border border-[#e8ebea] bg-white px-2.25 pt-2.25 pb-2 text-left text-[9px] leading-[1.4] text-[#797a83] disabled:cursor-not-allowed"
     :class="{
       'shadow-[0_1px_5px_#152d2820]': active,
       'border-[#12a88d] bg-[#effbf7]': active && isGreenDepartment,

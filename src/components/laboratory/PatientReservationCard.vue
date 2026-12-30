@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { PatientReservation } from '../../types/patient-reservation';
+import type { ReservasiPasienItem } from '../../types/patient';
 
 defineProps<{
-  reservation: PatientReservation;
+  reservation: ReservasiPasienItem;
 }>();
 </script>
 
@@ -14,9 +14,9 @@ defineProps<{
         <path d="M12 7v10M7 12h10" stroke="currentColor" stroke-width="2" />
         <path d="m12 8 1 2.5 2.5 1-2.5 1L12 15l-1-2.5-2.5-1 2.5-1L12 8Z" fill="currentColor" />
       </svg>
-      <span>{{ reservation.code }}</span>
+      <span>{{ reservation.reservationCode }}</span>
       <span
-        v-if="reservation.critical"
+        v-if="reservation.isCito"
         class="ml-auto rounded-sm bg-[#ff4d5a] px-2.5 py-1 text-[9px] font-bold text-white"
       >CITO</span>
     </header>
@@ -28,7 +28,7 @@ defineProps<{
       <div class="mt-3 text-[10px] leading-[1.4] text-[#687385]">
         <p class="mb-0.5 uppercase">Tindakan Diminta</p>
         <p>
-          {{ reservation.requestedActions }}<template v-if="reservation.additionalActions">
+          {{ reservation.requestedAction }}<template v-if="reservation.additionalActions">
             , +{{ reservation.additionalActions }} Tindakan Lainnya
           </template>
         </p>

@@ -8,22 +8,22 @@ export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
 	routes: [
 		{
-			path: '/admisi/dashboard',
+			path: '/admisi/dashboard/',
 			name: 'admisi-dashboard',
 			component: Dashboard 
 		},
 		{
-			path: '/dokter/dashboard',
+			path: '/dokter/dashboard/:id?',
 			name: 'dokter-dashboard',
 			component: Dokter
 		},
 		{
-			path: '/laboratorium/dashboard',
+			path: '/laboratorium/dashboard/:id?',
 			name: 'laboratorium-dashboard',
 			component: Laboratorium
 		},
 		{
-			path: '/farmasi/dashboard',
+			path: '/farmasi/dashboard/:id?',
 			name: 'farmasi-dashboard',
 			component: Farmasi
 		},

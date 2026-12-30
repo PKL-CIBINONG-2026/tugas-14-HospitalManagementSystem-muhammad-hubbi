@@ -1,15 +1,69 @@
 <script setup lang="ts">
+import { ref } from 'vue';
+import { formatDate } from '../../helper/formatDate';
+import type { PatienSummary } from '../../types/patient';
+
+type AttendanceStatus = 'present' | 'not-arrived' | 'absent';
+
 const props = defineProps<{
   isDetail: boolean;
+  patient: PatienSummary
 }>();
+
+const emit = defineEmits<{
+  confirm: [payload: { attendance: AttendanceStatus; reservationCode?: string; note?: string }];
+}>();
+
+const isCallModalOpen = ref(false);
+const attendance = ref<AttendanceStatus>('present');
+const reservationCode = ref('');
+const absenceNote = ref('');
+const validationMessage = ref('');
+
+function openCallModal(): void {
+  attendance.value = 'present';
+  reservationCode.value = '';
+  absenceNote.value = '';
+  validationMessage.value = '';
+  isCallModalOpen.value = true;
+}
+
+function callPatient(): void {
+  const announcement = `Memanggil pasien dengan nomor antrean ${props.patient.queueCode} atas nama ${props.patient.name}`;
+  const utterance = new SpeechSynthesisUtterance(announcement);
+  utterance.lang = 'id-ID';
+  window.speechSynthesis.speak(utterance);
+}
+
+function confirmCall(): void {
+  if (attendance.value === 'present' && !reservationCode.value) {
+    validationMessage.value = 'Pilih nomor reservasi penunjang.';
+    return;
+  }
+
+  if (attendance.value === 'absent' && !absenceNote.value.trim()) {
+    validationMessage.value = 'Catatan wajib diisi untuk pasien tidak hadir.';
+    return;
+  }
+
+  const payload: { attendance: AttendanceStatus; reservationCode?: string; note?: string } = {
+    attendance: attendance.value,
+  };
+
+  if (attendance.value === 'present') payload.reservationCode = reservationCode.value;
+  if (attendance.value === 'absent') payload.note = absenceNote.value.trim();
+
+  emit('confirm', payload);
+  isCallModalOpen.value = false;
+}
 </script>
 <template>
   <section class="rounded-[5px] bg-white px-2.5 pt-2.25 pb-1.75 shadow-[0_1px_5px_#152d2818]">
     <div class="flex items-center justify-between gap-2">
       <div class="min-w-0">
         <h1 class="mb-1.5 text-[11px] font-bold text-[#777782]">
-          NANDA MEYKE PITALOKA; NN <a class="text-[#1596de] no-underline" href="#" @click.prevent>(PD01A-1)</a>
-          <small class="text-[#252525]"> 61 THN 7 BULAN 20 HARI <span class="text-[#3dc02c]">(LANSIA)</span></small>
+          {{ patient.name }} <a class="text-[#1596de] no-underline" href="#" @click.prevent>({{ patient.queueCode }})</a>
+          <small class="text-[#252525]"> {{ patient.ageText }} <span class="text-[#3dc02c]">({{ patient.ageCategory }})</span></small>
         </h1>
         <div class="flex flex-wrap items-center gap-x-3.25 gap-y-1.75 text-[9px] text-[#7b7b84]">
           <span class="inline-flex items-center gap-1 whitespace-nowrap">
@@ -19,7 +73,7 @@ const props = defineProps<{
                 d="M4 5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zm3 12v.01M14 5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1zM7 7v.01M4 15a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zm13-8v.01M14 14h3m3 0v.01M14 14v3m0 3h3m0-3h3m0 0v3">
               </path>
             </svg>
-            RM: 337131100195989
+            RM: {{ patient.medicalRecordNumber }}
           </span>
           <span class="inline-flex items-center gap-1 whitespace-nowrap">
             <svg viewBox="0 0 24 24" class="h-3 w-3 shrink-0">
@@ -30,14 +84,14 @@ const props = defineProps<{
                 </path>
               </g>
             </svg>
-            03 DES 1962
+            {{ formatDate(patient.dateOfBirth) }}
           </span>
           <span class="inline-flex items-center gap-1 whitespace-nowrap">
             <svg viewBox="0 0 24 24" class="h-3 w-3 shrink-0">
               <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
                 stroke-width="2" d="M7 9a5 5 0 1 0 10 0A5 5 0 1 0 7 9m5 5v7m-3-3h6"></path>
             </svg>
-            PEREMPUAN
+            {{ patient.gender }}
           </span>
           <span>ALERGI: <strong class="text-[#ff4c5a]">YA</strong></span>
           <span class="inline-flex items-center gap-1 whitespace-nowrap" v-if="isDetail">
@@ -48,7 +102,7 @@ const props = defineProps<{
                 <path d="M12 14a2 2 0 1 0 4 0a2 2 0 0 0-4 0"></path>
               </g>
             </svg>
-            BPJS KESEHATAN
+            {{ patient.payer }}
           </span>
           <a v-if="isDetail" class="text-[#1596de] no-underline" href="#" @click.prevent>DETAIL →</a>
         </div>
@@ -56,6 +110,7 @@ const props = defineProps<{
       <button
         class="flex shrink-0 items-center gap-1 rounded-[5px] bg-[#ff4d5a] px-3.75 py-2 text-[10px] font-bold leading-none text-white shadow-[0_2px_4px_#ff4d5a40]"
         type="button"
+        @click="openCallModal"
       >
         <span class="inline-flex shrink-0 items-center text-xs">
           <svg viewBox="0 0 24 24" width="1.2em" height="1.2em" class="tf-icons ti ti-xs" aria-hidden="true">
@@ -77,7 +132,7 @@ const props = defineProps<{
             d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm9 3.5v7M9 10l6 4m-6 0l6-4">
           </path>
         </svg>
-        RG008172
+       {{ patient.reservationCode }}
       </span>
       <span class="inline-flex items-center gap-1 whitespace-nowrap">
         <svg viewBox="0 0 24 24" class="h-3 w-3 shrink-0">
@@ -87,7 +142,7 @@ const props = defineProps<{
             <path d="M18 10a2 2 0 1 0 4 0a2 2 0 0 0-4 0"></path>
           </g>
         </svg>
-        DR. ADI INDRAWJAYA - POLI TELINGA HIDUNG TENGGOROK - KEPALA LEHER
+        {{ patient.doctorName }} - {{ patient.clinic }}
       </span>
       <span class="inline-flex items-center gap-1 whitespace-nowrap">
         <svg viewBox="0 0 24 24" class="h-3 w-3 shrink-0">
@@ -96,8 +151,131 @@ const props = defineProps<{
             <path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2M9 9h1m-1 4h6m-6 4h6"></path>
           </g>
         </svg>
-        NO. SEP: 0101V011122V000001
+        NO. SEP: {{ patient.sepNumber }}
       </span>
     </div>
   </section>
+
+  <Teleport to="body">
+    <div
+      v-if="isCallModalOpen"
+      class="fixed inset-0 z-[1000] flex items-center justify-center bg-[#20242c]/25 p-4"
+      @click.self="isCallModalOpen = false"
+      @keydown.esc="isCallModalOpen = false"
+    >
+      <section
+        class="relative w-full max-w-[430px] rounded-md bg-white px-5 pb-4 pt-4 shadow-xl"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="call-modal-title"
+      >
+        <button
+          class="absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded bg-white text-lg leading-none text-[#98a0ac] shadow"
+          type="button"
+          aria-label="Tutup konfirmasi pemanggilan"
+          @click="isCallModalOpen = false"
+        >×</button>
+
+        <h2 id="call-modal-title" class="m-0 text-[14px] font-semibold text-[#10a88e]">
+          Konfirmasi Pemanggilan Pasien
+        </h2>
+
+        <div class="mt-4 flex flex-col items-center text-center">
+          <div class="grid h-12 w-12 place-items-center rounded-full bg-[#ffe3e5] text-[#ff4d5a]">
+            <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M3 10v4h4l5 4V6l-5 4H3Z" stroke="currentColor" stroke-linecap="round"
+                stroke-linejoin="round" stroke-width="1.8" />
+              <path d="M16 9a5 5 0 0 1 0 6m2-8a8 8 0 0 1 0 10" stroke="currentColor"
+                stroke-linecap="round" stroke-width="1.8" />
+            </svg>
+          </div>
+          <p class="mb-0 mt-2 text-[12px] leading-5 text-[#777782]">
+            Memanggil Pasien dengan No. Antrian <strong>{{ patient.queueCode }}</strong> atas Nama
+            <strong class="block text-[13px] text-[#33343a]">{{ patient.name }}</strong>
+          </p>
+          <button
+            class="mt-1 inline-flex items-center gap-1.5 rounded bg-[#ff4d5a] px-4 py-2 text-[11px] font-semibold text-white shadow-sm"
+            type="button"
+            @click="callPatient"
+          >
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M3 10v4h4l5 4V6l-5 4H3Z" stroke="currentColor" stroke-linecap="round"
+                stroke-linejoin="round" stroke-width="1.8" />
+              <path d="M16 9a5 5 0 0 1 0 6" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" />
+            </svg>
+            Panggil Pasien
+          </button>
+        </div>
+
+        <fieldset class="mt-2 border-0 p-0">
+          <legend class="mb-1 w-full text-center text-[10px] font-medium text-[#555762]">
+            Apakah Pasien Hadir? <span class="text-[#ff4d5a]">*</span>
+          </legend>
+          <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] text-[#545663]">
+            <label class="inline-flex cursor-pointer items-center gap-1">
+              <input v-model="attendance" class="accent-[#10a88e]" type="radio" value="present">
+              Hadir
+            </label>
+            <label class="inline-flex cursor-pointer items-center gap-1">
+              <input v-model="attendance" class="accent-[#10a88e]" type="radio" value="not-arrived">
+              Belum Hadir
+            </label>
+            <label class="inline-flex cursor-pointer items-center gap-1">
+              <input v-model="attendance" class="accent-[#10a88e]" type="radio" value="absent">
+              Tidak Hadir
+            </label>
+          </div>
+        </fieldset>
+
+        <div v-if="attendance === 'present'" class="mt-4">
+          <label for="call-reservation" class="mb-1 block text-center text-[10px] text-[#555762]">
+            Pilih No. Reservasi <span class="text-[#ff4d5a]">*</span>
+          </label>
+          <select
+            id="call-reservation"
+            v-model="reservationCode"
+            class="h-8 w-full rounded border border-[#d6d9df] bg-white px-2.5 text-[11px] text-[#8b95a5] outline-none focus:border-[#10a88e]"
+            @change="validationMessage = ''"
+          >
+            <option disabled value="">Pilih No. Reservasi Penunjang</option>
+            <option
+              v-for="reservation in patient.patientReservations"
+              :key="reservation.reservationCode"
+              :value="reservation.reservationCode"
+            >
+              {{ reservation.reservationCode }} - {{ reservation.requestedAction }}
+            </option>
+          </select>
+        </div>
+
+        <label v-else-if="attendance === 'absent'" class="mt-3 block text-[10px] text-[#555762]">
+          Catatan <span class="text-[#ff4d5a]">*</span>
+          <textarea
+            v-model="absenceNote"
+            class="mt-1 block min-h-20 w-full resize-y rounded border border-[#d6d9df] p-2 text-[11px] text-[#555762] outline-none focus:border-[#10a88e]"
+            @input="validationMessage = ''"
+          ></textarea>
+        </label>
+
+        <p v-if="validationMessage" class="mb-0 mt-2 text-center text-[10px] text-[#ff4d5a]" role="alert">
+          {{ validationMessage }}
+        </p>
+
+        <div class="mt-4 flex justify-end gap-2">
+          <button
+            class="rounded bg-[#f0f1f3] px-4 py-2 text-[10px] font-semibold text-[#8b909a]"
+            type="button"
+            @click="isCallModalOpen = false"
+          >Tutup</button>
+          <button
+            class="inline-flex items-center gap-1 rounded bg-[#1fc45b] px-4 py-2 text-[10px] font-semibold text-white shadow-sm"
+            type="button"
+            @click="confirmCall"
+          >
+            <span aria-hidden="true">✓</span> Konfirmasi
+          </button>
+        </div>
+      </section>
+    </div>
+  </Teleport>
 </template>

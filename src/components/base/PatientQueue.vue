@@ -3,23 +3,38 @@ import { ref } from 'vue';
 import Swal from 'sweetalert2';
 import 'sweetalert2/dist/sweetalert2.min.css';
 import DoctorPatientCard from './PatientCard.vue';
-import { patients } from '../../constants/patients';
+import { patientsData } from '../../constants/patient-data';
+import { useRoute, useRouter } from 'vue-router';
 
 const search = ref('');
 const selectedMedicineType = ref<'jadi' | 'racikan'>('jadi');
-type Patient = (typeof patients)[number];
+const router = useRouter();
+const route = useRoute();
 
 const props = defineProps<{
   isDetail?:boolean,
-  isMedicine?:boolean
+  isUseTab?:boolean
 }>();
 
-function patientKey(patient: Patient): string {
-  return `${patient.record}-${patient.department}`;
-}
+const patients = patientsData.map((patient, index) => ({
+  id: patient.medicalRecordNumber,
+  department: patient.queue.status,
+  patientCode: patient.queue.queueCode,
+  payer_type: patient.payer ?? '',
+  name: patient.name,
+  record: patient.medicalRecordNumber,
+  age: patient.ageText,
+  doctor: patient.queue.doctor ?? '',
+  critical: patient.queue.isCritical,
+  active: index === 0,
+  cito: patient.queue.isCito,
+}));
 
-const initialActivePatient = patients.find((patient) => patient.active);
-const activePatientKey = ref(initialActivePatient ? patientKey(initialActivePatient) : null);
+type Patient = (typeof patients)[number];
+
+
+
+const activePatientKey = ref(route.params.id );
 
 async function selectPatient(patient: Patient): Promise<void> {
   const result = await Swal.fire({
@@ -33,7 +48,8 @@ async function selectPatient(patient: Patient): Promise<void> {
   });
 
   if (result.isConfirmed) {
-    activePatientKey.value = patientKey(patient);
+    activePatientKey.value = patient.id;
+    router.push({name:route.name, params:{id: patient.id}});
   }
 }
 </script>
@@ -95,9 +111,9 @@ async function selectPatient(patient: Patient): Promise<void> {
       <button class="text-[#00a58e]" type="button" @click="search = ''">Reset Filter</button>
     </div>
 
-    <div v-if="isMedicine" class="mt-1 flex border-b border-[#cddde2]">
+    <div v-if="isUseTab" class="mt-1 flex border-b border-[#cddde2]">
       <button
-        class="flex-1 rounded-t-[4px] border border-[#cddde2] px-2 py-1.5 text-[10px] font-semibold"
+        class="flex-1 rounded-t-sm border border-[#cddde2] px-2 py-1.5 text-[10px] font-semibold"
         :class="selectedMedicineType === 'jadi'
           ? 'border-b-white bg-white text-[#009e8c]'
           : 'bg-[#e5f5f1] text-[#52677b]'"
@@ -108,7 +124,7 @@ async function selectPatient(patient: Patient): Promise<void> {
         Obat Jadi
       </button>
       <button
-        class="-ml-px flex-1 rounded-t-[4px] border border-[#cddde2] px-2 py-1.5 text-[10px] font-semibold"
+        class="-ml-px flex-1 rounded-t-sm border border-[#cddde2] px-2 py-1.5 text-[10px] font-semibold"
         :class="selectedMedicineType === 'racikan'
           ? 'border-b-white bg-white text-[#009e8c]'
           : 'bg-[#e5f5f1] text-[#52677b]'"
@@ -121,11 +137,11 @@ async function selectPatient(patient: Patient): Promise<void> {
     </div>
 
     <div class="flex min-h-0 flex-1 flex-col gap-0.75 overflow-y-auto px-1.75 pt-1 pb-2">
-      <DoctorPatientCard v-for="patient in patients" :key="patientKey(patient)"
+      <DoctorPatientCard v-for="patient in patients" :key="patient.id"
         v-show="!search || `${patient.name} ${patient.record}`.toLowerCase().includes(search.toLowerCase())"
         v-bind="patient"
         :is-detail="isDetail"
-        :active="activePatientKey === patientKey(patient)"
+        :active="patient.id === activePatientKey"
         @select="selectPatient(patient)" />
     </div>
   </aside>
